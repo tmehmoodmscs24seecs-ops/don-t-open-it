@@ -59,7 +59,6 @@
     transition:transform 420ms cubic-bezier(.2,.9,.2,1), opacity 320ms;
   }
 
-  /* Big headline */
   .big {
     font-size:38px;
     line-height:1.02;
@@ -74,7 +73,6 @@
     margin-bottom:18px;
   }
 
-  /* Play button & caution */
   .play-btn{
     width:120px;height:120px;border-radius:999px;
     background:linear-gradient(135deg,#ff6b9d,#ff3f6e);
@@ -85,7 +83,6 @@
   }
   .play-hint{font-size:14px;color:var(--muted);margin-top:14px}
 
-  /* Navigation */
   .controls{
     display:flex;gap:14px;align-items:center;justify-content:center;padding:18px 0;border-top:1px solid rgba(0,0,0,0.03);
     background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
@@ -99,7 +96,6 @@
   }
   .btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
 
-  /* modal caution */
   .modal-backdrop{
     position:absolute;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;
   }
@@ -110,14 +106,12 @@
   .modal h3{color:var(--accent);margin:0 0 8px 0}
   .modal p{color:var(--muted);margin:6px 0 14px 0}
 
-  /* empty + countdown notification style */
   .empty-big{font-size:28px;color:var(--muted);font-weight:700}
   .notif{
     display:inline-block;padding:12px 18px;border-radius:10px;background:#fff7ee;border:1px solid rgba(255,140,80,0.08);
     color:#9a3b1e;margin-top:20px;font-weight:700;
   }
 
-  /* final slide link */
   .final {
     display:flex;flex-direction:column;gap:12px;align-items:center;
   }
@@ -128,18 +122,29 @@
   }
   .final p{color:var(--muted);max-width:520px}
 
-  /* small mobile adapt */
   @media (max-width:520px){
     .big{font-size:28px}
     .play-btn{width:100px;height:100px;font-size:36px}
     .stage{padding:20px;height:auto}
   }
-
-  /* subtle confetti - small */
-  .confetti{
-    pointer-events:none;position:absolute;inset:0;mix-blend-mode:screen;opacity:0.9;
-  }
+  .confetti{pointer-events:none;position:absolute;inset:0;mix-blend-mode:screen;opacity:0.9;}
   .sr-only{position:absolute;left:-9999px}
+
+  /* small sound prompt */
+  #soundPrompt{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,0.9);
+    color:#111;
+    padding:10px 16px;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.15);
+    font-size:14px;
+    display:none;
+    z-index:999;
+  }
 </style>
 </head>
 <body>
@@ -152,9 +157,7 @@
       <div style="font-size:13px;color:var(--muted)">Follow the flow →</div>
     </header>
 
-    <main class="stage" id="stage" aria-live="polite">
-      <!-- Slides will be injected here -->
-    </main>
+    <main class="stage" id="stage" aria-live="polite"></main>
 
     <div class="controls" id="controls">
       <button class="btn secondary" id="prevBtn" onclick="prevSlide()" aria-label="Previous">← Prev</button>
@@ -162,235 +165,125 @@
     </div>
   </div>
 
-  <!-- Templates (hidden) -->
-  <template id="slide0">
-    <div class="slide" aria-hidden="false">
-      <div class="big">Happy Birthday, Minahil 🎉💕</div>
-      <div class="small">A little something — just for you.</div>
-      <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:18px">
-        <div style="width:120px;height:120px;border-radius:999px;background:radial-gradient(circle at 30% 20%, #fff6f8 0%, #ffdfe8 40%, #ffb4c6 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(255,100,140,0.12)">
-          <div style="font-size:48px;color:#c92f47;font-weight:900">🎈</div>
-        </div>
-      </div>
-    </div>
-  </template>
+  <div id="soundPrompt">🔊 Tap anywhere to enable music</div>
 
-  <template id="slide1">
-    <div class="slide">
-      <div class="big">Are you ready?</div>
-      <div class="small">Tap the play button below</div>
-      <div style="margin-top:16px">
-        <div class="play-btn" id="playBtn" role="button" aria-label="Play (do not press)">
-          ▶
-        </div>
-        <div class="play-hint">Tap the big play button</div>
-      </div>
-    </div>
-  </template>
+  <!-- ========== SLIDE TEMPLATES ========== -->
+  <template id="slide0"><div class="slide"><div class="big">Happy Birthday, Minahil 🎉💕</div><div class="small">A little something — just for you.</div></div></template>
+  <template id="slide1"><div class="slide"><div class="big">Are you ready?</div><div class="small">Tap the play button below</div><div style="margin-top:16px"><div class="play-btn" id="playBtn">▶</div><div class="play-hint">Tap the big play button</div></div></div></template>
+  <template id="slide2"><div class="slide"><div class="big">I said... don't open it 😅</div><div class="small">But you clicked the play button anyway...</div></div></template>
+  <template id="slide3"><div class="slide"><div class="big">You won't listen to me…</div><div class="small">As always 😏</div></div></template>
+  <template id="slide4"><div class="slide"><div class="big">Okay… as you wish ❤️</div><div class="small">(This was your choice)</div></div></template>
+  <template id="slide5"><div class="slide"><div class="big">Be ready to fall in love with me 💞</div><div class="small">One more click and... well, you'll see.</div></div></template>
+  <template id="slide6"><div class="slide"><div class="big empty-big">Oops… this is empty 🙃</div><div class="small">There is nothing here... or is there?</div><div id="countdownContainer" style="margin-top:18px;min-height:38px"></div></div></template>
+  <template id="slide7"><div class="slide"><div class="big">Okay... open it now 💌</div><div class="small">And please don't cry — I know you'll have tears in your eyes 🥺❤️</div><div class="final"><a id="revealLink" href="https://tmehmoodmscs24seecs-ops.github.io/minahil-birthday/" target="_blank" rel="noopener">Open your surprise</a><p>Click the link above to open the full surprise. If it opens in a new tab, come back here and enjoy more later.</p></div></div></template>
 
-  <template id="slide2">
-    <div class="slide">
-      <div class="big">I said... don't open it 😅</div>
-      <div class="small">But you clicked the play button anyway...</div>
-    </div>
-  </template>
-
-  <template id="slide3">
-    <div class="slide">
-      <div class="big">You won't listen to me…</div>
-      <div class="small">As always 😏</div>
-    </div>
-  </template>
-
-  <template id="slide4">
-    <div class="slide">
-      <div class="big">Okay… as you wish ❤️</div>
-      <div class="small">(This was your choice)</div>
-    </div>
-  </template>
-
-  <template id="slide5">
-    <div class="slide">
-      <div class="big">Be ready to fall in love with me 💞</div>
-      <div class="small">One more click and... well, you'll see.</div>
-    </div>
-  </template>
-
-  <template id="slide6">
-    <div class="slide">
-      <div class="big empty-big">Oops… this is empty 🙃</div>
-      <div class="small">There is nothing here... or is there?</div>
-
-      <div id="countdownContainer" style="margin-top:18px;min-height:38px"></div>
-    </div>
-  </template>
-
-  <template id="slide7">
-    <div class="slide">
-      <div class="big">Okay... open it now 💌</div>
-      <div class="small">And please don't cry — I know you'll have tears in your eyes 🥺❤️</div>
-      <div class="final">
-        <a id="revealLink" href="https://tmehmoodmscs24seecs-ops.github.io/minahil-birthday/" target="_blank" rel="noopener">Open your surprise</a>
-        <p>Click the link above to open the full surprise. If it opens in a new tab, come back here and enjoy more later.</p>
-      </div>
-    </div>
-  </template>
-
-  <!-- Modal placeholder -->
   <div id="modalRoot" aria-hidden="true" style="display:none"></div>
 
+  <!-- ====== YouTube API ====== -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
 <script>
-/* ========= Slide management ========= */
-const stage = document.getElementById('stage');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-const modalRoot = document.getElementById('modalRoot');
+/* ========= Slide logic ========= */
+const stage=document.getElementById('stage');
+const prevBtn=document.getElementById('prevBtn');
+const nextBtn=document.getElementById('nextBtn');
+const modalRoot=document.getElementById('modalRoot');
+const soundPrompt=document.getElementById('soundPrompt');
 
-const templates = [
-  'slide0','slide1','slide2','slide3','slide4','slide5','slide6','slide7'
-];
+const templates=['slide0','slide1','slide2','slide3','slide4','slide5','slide6','slide7'];
+let index=0,playCautionSeen=false,countdownRunning=false,countdownTimer=null;
 
-// state
-let index = 0;
-let playCautionSeen = false;
-let countdownRunning = false;
-let countdownTimer = null;
-
-function render() {
-  // clear stage
-  stage.innerHTML = '';
-  const tplId = templates[index];
-  const tpl = document.getElementById(tplId);
-  if (!tpl) return;
-  const clone = tpl.content.cloneNode(true);
-  stage.appendChild(clone);
-
-  // accessibility: update nav states
-  prevBtn.disabled = index === 0;
-  nextBtn.disabled = index === templates.length - 1;
-
-  // hook special behaviors
-  if (templates[index] === 'slide1') {
-    const play = document.getElementById('playBtn');
-    if (play) {
-      play.onclick = handlePlayClick;
-      play.onkeypress = (e) => { if (e.key === 'Enter') handlePlayClick(); };
-    }
+function render(){
+  stage.innerHTML='';
+  const tpl=document.getElementById(templates[index]);
+  if(!tpl)return;
+  stage.appendChild(tpl.content.cloneNode(true));
+  prevBtn.disabled=index===0;
+  nextBtn.disabled=index===templates.length-1;
+  if(templates[index]==='slide1'){
+    const p=document.getElementById('playBtn');
+    if(p){p.onclick=()=>{handlePlayClick(); enableMusic();};}
   }
-
-  if (templates[index] === 'slide6') {
-    // small delay to start countdown (1 second after slide renders)
-    const container = document.getElementById('countdownContainer');
-    if (container && !countdownRunning) {
-      container.innerHTML = '';
-      setTimeout(() => startCountdown(container), 1000);
-    }
+  if(templates[index]==='slide6'){
+    const c=document.getElementById('countdownContainer');
+    if(c&&!countdownRunning)setTimeout(()=>startCountdown(c),1000);
   }
 }
+function prevSlide(){if(index>0){index--;render();}}
+function nextSlide(){if(index<templates.length-1){index++;render();}}
 
-function prevSlide() {
-  if (index <= 0) return;
-  index--;
-  render();
+/* ========= Modal ========= */
+function handlePlayClick(){
+  showModal({title:'⚠️ Caution — don\'t open it!',message:'I warned you. Are you sure you want to continue?',
+    primary:{text:"I know, I'm opening",action:()=>{playCautionSeen=true;hideModal();}},
+    secondary:{text:"Okay, I will close",action:()=>{playCautionSeen=true;hideModal();}}});
 }
-function nextSlide() {
-  if (index >= templates.length - 1) return;
-  index++;
-  render();
+function showModal({title='',message='',primary=null,secondary=null}){
+  modalRoot.style.display='flex';
+  modalRoot.innerHTML=`<div class="modal-backdrop"><div class="modal"><h3>${title}</h3><p>${message}</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end">
+  ${secondary?`<button class="btn secondary" id="modalSecondary">${secondary.text}</button>`:''}
+  ${primary?`<button class="btn" id="modalPrimary">${primary.text}</button>`:''}
+  <button class="btn secondary" id="modalClose">Close</button></div></div></div>`;
+  if(primary)document.getElementById('modalPrimary').onclick=primary.action;
+  if(secondary)document.getElementById('modalSecondary').onclick=secondary.action;
+  document.getElementById('modalClose').onclick=hideModal;
+}
+function hideModal(){modalRoot.style.display='none';modalRoot.innerHTML='';}
+
+/* ========= Countdown ========= */
+function startCountdown(c){
+  if(countdownRunning)return;
+  countdownRunning=true;
+  let count=10;
+  c.innerHTML=`<div class="notif" id="countdownNotif">Opening in ${count}...</div>`;
+  const notif=document.getElementById('countdownNotif');
+  countdownTimer=setInterval(()=>{
+    count--;
+    if(notif)notif.textContent=`Opening in ${count}...`;
+    if(count<=0){
+      clearInterval(countdownTimer);
+      countdownRunning=false;
+      setTimeout(()=>{index=templates.length-1;render();},500);
+    }
+  },900);
 }
 
-/* ========= Play button & caution popup ========= */
-function handlePlayClick() {
-  // show caution modal (user can close)
-  showModal({
-    title: '⚠️ Caution — don\'t open it!',
-    message: 'I warned you. Are you sure you want to continue? (You can close this and press Next to keep me happy.)',
-    primary: { text: "I know, I'm opening", action: () => { playCautionSeen = true; hideModal(); /* user chose to proceed */ } },
-    secondary: { text: "Okay, I will close", action: () => { playCautionSeen = true; hideModal(); } }
+/* ========= YouTube Music ========= */
+let ytPlayer; let musicEnabled=false;
+function onYouTubeIframeAPIReady(){
+  const div=document.createElement("div");
+  div.id="yt-music";div.style.position="fixed";div.style.left="-9999px";
+  document.body.appendChild(div);
+  ytPlayer=new YT.Player("yt-music",{
+    height:"1",width:"1",videoId:"w6DMk_TAw04",
+    playerVars:{autoplay:1,loop:1,playlist:"w6DMk_TAw04",controls:0,modestbranding:1,rel:0,mute:1},
+    events:{onReady:e=>{e.target.mute();e.target.playVideo();}}
   });
 }
-
-/* Simplified modal builder */
-function showModal({title='', message='', primary=null, secondary=null}) {
-  modalRoot.style.display = 'flex';
-  modalRoot.innerHTML = `
-    <div class="modal-backdrop" role="dialog" aria-modal="true">
-      <div class="modal">
-        <h3>${title}</h3>
-        <p>${message}</p>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
-          ${secondary ? `<button class="btn secondary" id="modalSecondary">${escapeHtml(secondary.text)}</button>` : ''}
-          ${primary ? `<button class="btn" id="modalPrimary">${escapeHtml(primary.text)}</button>` : ''}
-          <button class="btn secondary" id="modalClose">Close</button>
-        </div>
-      </div>
-    </div>
-  `;
-  modalRoot.setAttribute('aria-hidden','false');
-
-  // wire up actions
-  const modalPrimary = document.getElementById('modalPrimary');
-  const modalSecondary = document.getElementById('modalSecondary');
-  const modalClose = document.getElementById('modalClose');
-
-  if (modalPrimary && primary) modalPrimary.onclick = () => { primary.action(); };
-  if (modalSecondary && secondary) modalSecondary.onclick = () => { secondary.action(); };
-  if (modalClose) modalClose.onclick = hideModal;
+function enableMusic(){
+  if(!ytPlayer||musicEnabled)return;
+  try{ytPlayer.unMute();ytPlayer.setVolume(30);musicEnabled=true;}
+  catch(e){
+    soundPrompt.style.display='block';
+    document.addEventListener('click',function once(){
+      enableMusic();soundPrompt.style.display='none';
+      document.removeEventListener('click',once);
+    });
+  }
 }
 
-function hideModal() {
-  modalRoot.style.display = 'none';
-  modalRoot.innerHTML = '';
-  modalRoot.setAttribute('aria-hidden','true');
-}
-
-/* small escape helper */
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-/* ========= Countdown logic ========= */
-function startCountdown(container) {
-  if (countdownRunning) return;
-  countdownRunning = true;
-  let count = 10;
-  container.innerHTML = `<div class="notif" id="countdownNotif">Opening in ${count}...</div>`;
-  const notif = document.getElementById('countdownNotif');
-
-  countdownTimer = setInterval(() => {
-    count--;
-    if (notif) notif.textContent = `Opening in ${count}...`;
-    if (count <= 0) {
-      clearInterval(countdownTimer);
-      countdownRunning = false;
-      // automatically advance to final reveal slide after tiny delay
-      setTimeout(() => { index = templates.length - 1; render(); }, 500);
-    }
-  }, 900);
-}
-
-/* initialize */
+/* ========= Init ========= */
 render();
-
-/* keyboard left/right support */
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') prevSlide();
-  if (e.key === 'ArrowRight') nextSlide();
-});
-
-/* Prevent accidental double navigation on mobile -> handle touch */
-let touchStartX = null;
-window.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; });
-window.addEventListener('touchend', e => {
-  if (!touchStartX) return;
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  if (dx > 60) prevSlide();
-  if (dx < -60) nextSlide();
-  touchStartX = null;
-});
-
-/* Accessibility: focus first visible button automatically */
-stage.addEventListener('transitionend', () => {
-  const next = document.getElementById('nextBtn');
-  if (next) next.focus();
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')prevSlide();if(e.key==='ArrowRight')nextSlide();});
+let startX=null;
+window.addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;});
+window.addEventListener('touchend',e=>{
+  if(!startX)return;
+  const dx=e.changedTouches[0].clientX-startX;
+  if(dx>60)prevSlide();
+  if(dx<-60)nextSlide();
+  startX=null;
 });
 </script>
 </body>
